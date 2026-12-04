@@ -5,7 +5,7 @@
 // no randomness, no input files. Only the output file is written,
 // inside the directory MAKEFUN_OUTPUT_DIR names (default /output).
 
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 // The entry: one line, 115 characters. A cat's honest review of its
@@ -27,6 +27,14 @@ function main(): void {
 
   // Only the file inside the output directory gets its mode set.
   chmodSync(target, 0o644);
+
+  // Self-check: read the file back and fail loudly if the bytes on
+  // disk differ from the validated entry (wrong content must never
+  // pass silently).
+  const written = readFileSync(target, "utf8");
+  if (written !== ENTRY) {
+    throw new Error("entry.txt on disk does not match the validated entry");
+  }
 }
 
 main();
